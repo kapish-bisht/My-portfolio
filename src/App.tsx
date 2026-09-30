@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { entries, experiments, projects, systems, type Project } from './data/content'
 
 const nav = [
@@ -9,6 +9,45 @@ const nav = [
 
 function Mark({ className = '' }: { className?: string }) {
   return <span className={`brand ${className}`}>BUILD<span>//</span></span>
+}
+
+const heroFrames = [
+  { first: 'BUILD', second: 'THINGS.' },
+  { first: 'BREAK', second: 'THEM.' },
+  { first: 'UNDERSTAND', second: 'THEM.' },
+  { first: 'BUILD//', second: '' },
+]
+
+function ContextCursor() {
+  const pointX = useMotionValue(-100)
+  const pointY = useMotionValue(-100)
+  const x = useSpring(pointX, { stiffness: 380, damping: 34, mass: .28 })
+  const y = useSpring(pointY, { stiffness: 380, damping: 34, mass: .28 })
+  const [label, setLabel] = useState('')
+  useEffect(() => {
+    const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches
+    if (touch) return
+    const move = (event: PointerEvent) => { pointX.set(event.clientX); pointY.set(event.clientY) }
+    const over = (event: PointerEvent) => { const target = (event.target as HTMLElement).closest<HTMLElement>('[data-cursor]'); setLabel(target?.dataset.cursor ?? '') }
+    window.addEventListener('pointermove', move, { passive: true })
+    document.addEventListener('pointerover', over)
+    return () => { window.removeEventListener('pointermove', move); document.removeEventListener('pointerover', over) }
+  }, [pointX, pointY])
+  return <motion.div className={`context-cursor ${label ? 'is-visible' : ''}`} style={{ x, y }} aria-hidden="true"><span>{label}</span></motion.div>
+}
+
+function ProjectArtifact({ project, detail = false }: { project: Project; detail?: boolean }) {
+  return <motion.div layoutId={`artifact-${project.id}`} className={`project-artifact artifact-${project.id} ${detail ? 'detail-artifact' : ''}`} data-cursor="EXPLORE" aria-hidden="true">
+    <svg viewBox="0 0 420 250" preserveAspectRatio="xMidYMid slice">
+      <rect className="artifact-ground" width="420" height="250" />
+      {project.id === '001' && <g className="artifact-fieldnotes"><path d="M34 38H252M34 52H224M34 91H180M34 105H210M34 144H253M34 158H198M34 197H234" /><rect x="50" y="30" width="260" height="40" /><rect x="136" y="84" width="230" height="42" /><rect x="69" y="138" width="252" height="43" /><rect x="105" y="193" width="228" height="32" /><circle cx="345" cy="50" r="4" /><circle cx="88" cy="105" r="4" /><circle cx="289" cy="158" r="4" /></g>}
+      {project.id === '002' && <g className="artifact-groundstudy">{Array.from({ length: 8 }, (_, i) => <path key={`h${i}`} d={`M0 ${31 + i * 27}H420`} />)}{Array.from({ length: 12 }, (_, i) => <path key={`v${i}`} d={`M${25 + i * 34} 0V250`} />)}<path className="artifact-route" d="M28 218L104 194 135 143 210 158 254 99 329 75 391 22" /><circle cx="254" cy="99" r="6" /><circle cx="104" cy="194" r="4" /></g>}
+      {project.id === '003' && <g className="artifact-loop"><path d="M0 125H420M210 0V250" /><path className="artifact-route" d="M56 166C56 89 123 60 210 60S364 91 364 125 298 190 210 190 56 164 56 125 119 60 210 60" /><circle cx="56" cy="125" r="5" /><circle cx="364" cy="125" r="5" /><circle cx="210" cy="60" r="5" /></g>}
+      <path className="artifact-cross" d="M16 16h14M16 16v14M404 234h-14M404 234v-14" />
+      <text className="artifact-label" x="20" y="238">BUILD / {project.id} · {project.year}</text>
+    </svg>
+    {!detail && <span className="artifact-caption">INTERFACE STUDY <i>↗</i></span>}
+  </motion.div>
 }
 
 function Header({ active, onNavigate, onPalette }: { active: string; onNavigate: (id: string) => void; onPalette: () => void }) {
@@ -23,27 +62,31 @@ function Header({ active, onNavigate, onPalette }: { active: string; onNavigate:
     <aside className="rail">
       <button className="brand-button rail-brand" onClick={() => navigate('core')}><Mark /></button>
       <div className="rail-rule" />
-      <nav aria-label="System index">{nav.map(([n, label, id]) => <button key={id} className={`rail-link ${active === id ? 'is-active' : ''}`} onClick={() => navigate(id)}><span className="rail-number">{n}</span><span>{label}</span><i /></button>)}</nav>
+      <nav aria-label="System index">{nav.map(([n, label, id]) => <button key={id} className={`rail-link ${active === id ? 'is-active' : ''}`} data-magnetic onClick={() => navigate(id)}><span className="rail-number">{n}</span><span className="rail-label">{label}</span><span className="rail-arrow">↗</span><i /></button>)}</nav>
       <div className="rail-bottom"><button className="palette-hint" onClick={onPalette}><span>⌕</span> FIND A BUILD <kbd>⌘ K</kbd></button><div className="online"><i /> ONLINE</div><span className="version">INTERFACE 01.0<br />LAST UPDATED / 2026</span></div>
     </aside>
   </>
 }
 
 function ArchitectureDiagram() {
+  const [focused, setFocused] = useState('')
+  const nodes = [{ x: 45, label: 'CAPTURE', sub: 'INPUT' }, { x: 250, label: 'FIELDNOTES', sub: 'INTERFACE' }, { x: 427, label: 'COLLECTIONS', sub: 'SERVICE' }, { x: 604, label: 'LOCAL STORE', sub: 'DATA' }]
   return <div className="architecture" aria-label="Architecture overview: input, interface, service and data layers">
     <div className="diagram-head"><span>FIG. 01</span><span>FIELDNOTES / APPLICATION MAP</span><span>v.01</span></div>
     <svg viewBox="0 0 780 290" role="img" aria-labelledby="diagram-title">
       <title id="diagram-title">Four connected layers from input to local store</title>
-      <path className="diagram-line" d="M178 145H250M355 145H427M532 145H604" />
-      <path className="diagram-line dashed" d="M302 188V239H480V188" />
+      <path className={`diagram-line ${['CAPTURE', 'FIELDNOTES'].includes(focused) ? 'is-lit' : ''}`} d="M178 145H250" />
+      <path className={`diagram-line ${['FIELDNOTES', 'COLLECTIONS'].includes(focused) ? 'is-lit' : ''}`} d="M355 145H427" />
+      <path className={`diagram-line ${['COLLECTIONS', 'LOCAL STORE'].includes(focused) ? 'is-lit' : ''}`} d="M532 145H604" />
+      <path className="diagram-line dashed feedback-flow" d="M302 188V239H480V188" />
       <path className="diagram-line" d="M215 137l8 8-8 8M392 137l8 8-8 8M569 137l8 8-8 8" />
-      {[{x:45,label:'CAPTURE',sub:'INPUT'},{x:250,label:'FIELDNOTES',sub:'INTERFACE'},{x:427,label:'COLLECTIONS',sub:'SERVICE'},{x:604,label:'LOCAL STORE',sub:'DATA'}].map((node) => <g key={node.label}>
+      {nodes.map((node) => <g key={node.label} className={`diagram-node-group ${focused && focused !== node.label ? 'is-dimmed' : ''} ${focused === node.label ? 'is-focused' : ''}`} onMouseEnter={() => setFocused(node.label)} onMouseLeave={() => setFocused('')} onFocus={() => setFocused(node.label)} onBlur={() => setFocused('')} onClick={() => setFocused(focused === node.label ? '' : node.label)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFocused(focused === node.label ? '' : node.label) } }} tabIndex={0} role="button" aria-pressed={focused === node.label} aria-label={`${node.label}, ${node.sub}`}>
         <rect className="diagram-node" x={node.x} y="104" width="130" height="82" />
         <text className="diagram-kicker" x={node.x + 14} y="128">{node.sub}</text><text className="diagram-label" x={node.x + 14} y="155">{node.label}</text>
         <circle className="diagram-dot" cx={node.x + 115} cy="116" r="3" />
       </g>)}
-      <text className="diagram-note" x="390" y="262" textAnchor="middle">INDEX UPDATE / ON SAVE</text>
-      <text className="diagram-note" x="390" y="72" textAnchor="middle">A SMALL, LOCAL FIRST SYSTEM</text>
+      <text className="diagram-note" x="390" y="262" textAnchor="middle">{focused ? `${focused} / DATA FLOW ACTIVE` : 'INDEX UPDATE / ON SAVE'}</text>
+      <text className="diagram-note" x="390" y="72" textAnchor="middle">{focused ? ({ CAPTURE: 'INPUT / SOURCE FRAGMENTS', FIELDNOTES: 'INTERFACE / TYPED RECORDS', COLLECTIONS: 'SERVICE / INDEX UPDATES', 'LOCAL STORE': 'DATA / DEVICE STORAGE' } as Record<string, string>)[focused] : 'A SMALL, LOCAL FIRST SYSTEM'}</text>
     </svg>
     <div className="diagram-foot"><span>DATA FLOW / SEQUENTIAL</span><span>LOCAL FIRST · NO REMOTE DEPENDENCY</span></div>
   </div>
@@ -57,9 +100,9 @@ function ProjectDetail({ project, close }: { project: Project; close: () => void
     return () => { window.removeEventListener('keydown', keydown); document.body.classList.remove('has-overlay') }
   }, [close])
   return <motion.div className="detail-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) close() }}>
-    <motion.article className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }} transition={{ duration: .35 }}>
+    <motion.article className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title" initial={{ clipPath: 'inset(0 0 0 100%)' }} animate={{ clipPath: 'inset(0 0 0 0%)' }} exit={{ clipPath: 'inset(0 0 0 100%)' }} transition={{ duration: .62, ease: [.22, 1, .36, 1] }}>
       <div className="detail-top"><span>BUILD// / WORK / {project.id}</span><button className="close-button" onClick={close} aria-label="Close project detail">CLOSE <b>×</b></button></div>
-      <div className="detail-heading"><span className="eyebrow">{project.year} &nbsp;·&nbsp; {project.status}</span><h2 id="detail-title">{project.title}</h2><p>{project.description}</p></div>
+      <div className="detail-heading"><span className="eyebrow">{project.year} &nbsp;·&nbsp; {project.status}</span><motion.h2 layoutId={`project-title-${project.id}`} id="detail-title">{project.title}</motion.h2><p>{project.description}</p><ProjectArtifact project={project} detail /></div>
       <div className="detail-sections">
         <DetailSection number="01" title="THE PROBLEM" text={project.problem} />
         <DetailSection number="02" title="THE IDEA" text={project.idea} />
@@ -80,7 +123,7 @@ function CommandPalette({ close, navigate, openProject }: { close: () => void; n
   const [query, setQuery] = useState('')
   const [highlighted, setHighlighted] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
-  useEffect(() => { inputRef.current?.focus(); const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key) }, [close])
+  useEffect(() => { inputRef.current?.focus(); document.body.classList.add('has-overlay'); const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }; window.addEventListener('keydown', key); return () => { window.removeEventListener('keydown', key); document.body.classList.remove('has-overlay') } }, [close])
   const actions = useMemo(() => [
     ...nav.map(([, label, id]) => ({ label, meta: 'SECTION', action: () => { navigate(id); close() } })),
     { label: 'TRANSMISSION', meta: 'SECTION', action: () => { navigate('transmission'); close() } },
@@ -93,7 +136,7 @@ function CommandPalette({ close, navigate, openProject }: { close: () => void; n
     if (event.key === 'Enter' && actions[highlighted]) { event.preventDefault(); actions[highlighted].action() }
   }
   return <motion.div className="palette-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(event) => { if (event.target === event.currentTarget) close() }}>
-    <motion.div className="palette" role="dialog" aria-modal="true" aria-label="Search BUILD" initial={{ y: -12, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+    <motion.div className="palette" role="dialog" aria-modal="true" aria-label="Search BUILD" initial={{ clipPath: 'inset(42% 35% 42% 35%)', scale: .96 }} animate={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }} exit={{ clipPath: 'inset(42% 35% 42% 35%)', scale: .96 }} transition={{ type: 'spring', stiffness: 280, damping: 28 }}>
       <div className="palette-title"><span>SEARCH BUILD//</span><button onClick={close} aria-label="Close search">ESC</button></div>
       <label className="search-field"><span>⌕</span><input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={handleSearchKey} placeholder="Find a section or build…" /><kbd>↵</kbd></label>
       <div className="palette-list" role="listbox">{actions.length ? actions.map((item, index) => <button key={`${item.meta}-${item.label}`} className={highlighted === index ? 'highlighted' : ''} role="option" aria-selected={highlighted === index} onMouseEnter={() => setHighlighted(index)} onClick={item.action}><span>{item.label}</span><small>{item.meta}</small><b>↗</b></button>) : <p className="no-results">NO MATCHES IN THIS SYSTEM</p>}</div>
@@ -112,34 +155,63 @@ function App() {
   const [openEntry, setOpenEntry] = useState<number | null>(null)
   const [openYear, setOpenYear] = useState<string | null>('2026')
   const [hoverTech, setHoverTech] = useState(systems[0])
+  const [heroFrame, setHeroFrame] = useState(0)
+  const coreRef = useRef<HTMLElement>(null)
+  const workRef = useRef<HTMLElement>(null)
+  const { scrollYProgress: heroProgress } = useScroll({ target: coreRef, offset: ['start start', 'end start'] })
+  const { scrollYProgress: workProgress } = useScroll({ target: workRef, offset: ['start end', 'end start'] })
+  const heroY = useTransform(heroProgress, [0, .7], [0, -28])
+  const heroTracking = useTransform(heroProgress, [0, .65], ['-.105em', '-.145em'])
+  const workRailProgress = useTransform(workProgress, [0, 1], [.12, 1])
+  const workRailShift = useTransform(workProgress, [0, 1], [25, -25])
   const navigate = (id: string) => { setActive(id); document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }) }
   const openProject = (project: Project) => setSelectedProject(project)
-  useEffect(() => { const timer = window.setTimeout(() => { setBooted(true); window.setTimeout(() => setBootVisible(false), reduceMotion ? 0 : 500) }, reduceMotion ? 0 : 850); return () => window.clearTimeout(timer) }, [reduceMotion])
+  useEffect(() => { const timer = window.setTimeout(() => { setBooted(true); window.setTimeout(() => setBootVisible(false), reduceMotion ? 0 : 440) }, reduceMotion ? 0 : 820); return () => window.clearTimeout(timer) }, [reduceMotion])
+  useEffect(() => {
+    if (bootVisible || reduceMotion) { if (reduceMotion) setHeroFrame(heroFrames.length - 1); return }
+    const timers = [700, 1600, 2500].map((delay, index) => window.setTimeout(() => setHeroFrame(index + 1), delay))
+    return () => timers.forEach(window.clearTimeout)
+  }, [bootVisible, reduceMotion])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen((open) => !open) } }
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey)
   }, [])
   useEffect(() => {
-    const sections = nav.map(([, , id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[]
-    const observer = new IntersectionObserver((items) => { const current = items.filter((item) => item.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (current) setActive(current.target.id) }, { rootMargin: '-25% 0px -60% 0px', threshold: [0, .15, .5] })
+    const sections = [...nav.map(([, , id]) => document.getElementById(id)), document.getElementById('transmission')].filter(Boolean) as HTMLElement[]
+    const observer = new IntersectionObserver((items) => { const visible = items.filter((item) => item.isIntersecting); visible.forEach((item) => item.target.classList.add('entered')); const current = visible.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (current && current.target.id !== 'transmission') setActive(current.target.id) }, { rootMargin: '-18% 0px -48% 0px', threshold: [0, .12, .32, .6] })
     sections.forEach((section) => observer.observe(section)); return () => observer.disconnect()
   }, [])
+  useEffect(() => {
+    if (reduceMotion || window.matchMedia('(hover: none), (pointer: coarse)').matches) return
+    const move = (event: PointerEvent) => {
+      const node = (event.target as HTMLElement).closest<HTMLElement>('[data-magnetic]')
+      if (!node) return
+      const bounds = node.getBoundingClientRect()
+      const x = Math.max(-8, Math.min(8, (event.clientX - bounds.left - bounds.width / 2) * .08))
+      const y = Math.max(-8, Math.min(8, (event.clientY - bounds.top - bounds.height / 2) * .08))
+      node.style.translate = `${x}px ${y}px`
+    }
+    const reset = (event: PointerEvent) => { const node = (event.target as HTMLElement).closest<HTMLElement>('[data-magnetic]'); if (node && !node.contains(event.relatedTarget as Node | null)) node.style.translate = '0px 0px' }
+    document.addEventListener('pointermove', move, { passive: true }); document.addEventListener('pointerout', reset)
+    return () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerout', reset) }
+  }, [reduceMotion])
 
-  return <>
-    <AnimatePresence>{bootVisible && <motion.div className="boot-screen" initial={{ opacity: 1 }} animate={{ opacity: booted ? 0 : 1 }} transition={{ duration: .48 }}><div className="boot-mark"><Mark /><span>01.0</span></div><div className="boot-content"><p>INITIALIZING PROFILE<span>…</span></p>{['CORE', 'WORK', 'LAB', 'SYSTEM'].map((label, i) => <div className="boot-row" key={label}><span>{label}</span><div className="boot-track"><motion.i initial={{ width: '0%' }} animate={{ width: booted ? '100%' : `${[100, 86, 64, 74][i]}%` }} transition={{ duration: .55, delay: .08 * i }} /></div></div>)}<strong>{booted ? 'READY' : 'LOADING'}</strong></div><span className="boot-coordinate">BUILD INTERFACE / 01</span></motion.div>}</AnimatePresence>
+  return <MotionConfig reducedMotion="user"><>
+    <AnimatePresence>{bootVisible && <motion.div className="boot-screen" initial={{ opacity: 1 }} animate={{ opacity: booted ? 0 : 1 }} transition={{ duration: .52 }}><div className="boot-mark"><Mark /><span>01.0</span></div><div className="boot-content"><p>BUILD// / STARTUP SEQUENCE</p>{[['CORE', 'READY'], ['INTERFACE', 'READY'], ['WORK', 'READY'], ['LAB', booted ? 'READY' : 'INITIALIZING'], ['SYSTEM', 'READY']].map(([label, status], i) => <motion.div className="boot-row" key={label} initial={{ x: -12, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: .42, delay: .1 + i * .09 }}><span>{label}</span><div className="boot-track"><motion.i initial={{ width: '0%' }} animate={{ width: booted ? '100%' : `${[100, 100, 100, 66, 100][i]}%` }} transition={{ duration: .7, delay: .1 + i * .09, ease: [.22, 1, .36, 1] }} /></div><span className="boot-state">{status}</span></motion.div>)}<div className="boot-progress"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: booted ? 1 : .84 }} transition={{ duration: .8, ease: [.22, 1, .36, 1] }} /><span>{booted ? '100%' : '84%'}</span></div><button className="boot-enter" onClick={() => { setBooted(true); setBootVisible(false) }}>ENTER BUILD// <span>↗</span></button></div><span className="boot-coordinate">BUILD INTERFACE / 01</span></motion.div>}</AnimatePresence>
     <Header active={active} onNavigate={navigate} onPalette={() => setPaletteOpen(true)} />
     <main>
-      <section className="core section-wrap" id="core">
-        <div className="section-topline"><span>01 — CORE</span><span>PERSONAL BUILD ENVIRONMENT</span><span>32°43′ N / 53°00′ E</span></div>
-        <div className="hero-layout"><div className="hero-copy"><p className="eyebrow">A DEVELOPER, IN SYSTEM <span>↘</span></p><h1>I BUILD<br />DIGITAL<br /><span>SYSTEMS.</span></h1><div className="hero-bottom"><p>Software takes shape through decisions.<br />This is a record of how they get made.</p><button className="text-link" onClick={() => navigate('work')}>EXPLORE THE BUILDS <span>↓</span></button></div></div>
-          <aside className="hero-aside"><div className="system-stamp"><div className="stamp-top"><span>BUILD// INDEX</span><span>NO. 001—026</span></div><div className="stamp-mark"><span>B</span><i /><span>01</span></div><div className="stamp-bottom"><span>HUMAN INPUT</span><span>→</span><span>SYSTEM OUTPUT</span></div></div><div className="status-block"><div className="status-title"><span>SYSTEM STATUS</span><span className="online"><i /> ONLINE</span></div><div className="status-item"><span>FOCUS</span><strong>FULL STACK / AI</strong></div><div className="status-item"><span>MODE</span><strong>BUILDING</strong></div></div><p className="hero-aside-note">A WORKING INDEX OF<br />THOUGHT, CODE &amp; ITERATION.</p></aside></div>
+      <section className="core section-wrap" id="core" ref={coreRef}>
+        <div className="section-topline"><span>01 — CORE</span><span>PERSONAL BUILD ENVIRONMENT</span><span>PROFILE / WORKING COPY</span></div>
+        <div className="hero-layout"><div className="hero-copy"><p className="eyebrow">BUILD// 01.0 <span>·</span> A DEVELOPER, IN SYSTEM</p><motion.h1 className="hero-kinetic" style={{ y: heroY, letterSpacing: heroTracking }} aria-label="I build digital systems"><AnimatePresence initial={false}><motion.span className={`hero-frame ${heroFrame === 2 ? 'is-wide' : ''} ${heroFrame === 3 ? 'is-final' : ''}`} key={heroFrame} initial={{ clipPath: 'inset(100% 0 0 0)', y: 35, opacity: 0, scale: .985 }} animate={{ clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1, scale: 1 }} exit={{ clipPath: 'inset(0 0 100% 0)', y: -22, opacity: 0, scale: 1.015 }} transition={{ duration: .56, ease: [.22, 1, .36, 1] }}><span>{heroFrames[heroFrame].first}</span>{heroFrames[heroFrame].second && <span>{heroFrames[heroFrame].second}</span>}</motion.span></AnimatePresence></motion.h1><p className="hero-statement">I BUILD DIGITAL SYSTEMS<span>.</span></p><div className="hero-bottom"><p>Software takes shape through decisions.<br />This is a record of how they get made.</p><button className="text-link" data-magnetic data-cursor="OPEN ↗" onClick={() => navigate('work')}>EXPLORE THE BUILDS <span>↓</span></button></div></div>
+          <aside className="hero-aside"><div className="system-stamp"><div className="stamp-top"><span>BUILD// INDEX</span><span>RECORD / OPEN</span></div><div className="stamp-mark"><span>B</span><i /><span>01</span></div><div className="stamp-bottom"><span>HUMAN INPUT</span><span>→</span><span>SYSTEM OUTPUT</span></div></div><div className="status-block"><div className="status-title"><span>SYSTEM STATUS</span><span className="online"><i /> ONLINE</span></div><div className="status-item"><span>FOCUS</span><strong>FULL STACK / AI</strong></div><div className="status-item"><span>MODE</span><strong>BUILDING</strong></div></div><p className="hero-aside-note">A WORKING INDEX OF<br />THOUGHT, CODE &amp; ITERATION.</p></aside></div>
         <div className="core-footer"><span>WEB <b>·</b> SOFTWARE <b>·</b> EXPERIMENTS</span><span>SCROLL TO INSPECT <i>↓</i></span></div>
       </section>
 
-      <section className="work section-wrap" id="work">
+      <section className="work section-wrap" id="work" ref={workRef}>
         <div className="section-topline"><span>02 — WORK</span><span>SELECTED BUILD RECORDS</span><span>03 ENTRIES</span></div>
         <div className="section-intro"><p className="eyebrow">OUTPUT / 2024—26</p><h2>Things made<br />to <em>make sense.</em></h2><p className="intro-note">Each build starts with a question. The useful part is what happens between the question and the shipped thing.</p></div>
-        <div className="project-list">{projects.map((project) => <button className="project-row" key={project.id} onClick={() => openProject(project)}><span className="project-index">{project.id}<i>↗</i></span><div className="project-main"><div className="project-heading"><h3>{project.title}</h3><span className="project-year">{project.year}</span></div><p>{project.description}</p><div className="project-meta"><span>{project.stack.join(' · ')}</span><b>STATUS / {project.status}</b></div></div><span className="project-open">OPEN BUILD <i>↗</i></span><span className="row-end">↗</span></button>)}</div>
+        <div className="work-sequence" aria-hidden="true"><motion.div className="work-sequence-line" style={{ x: workRailShift }}><span>001</span><i /><span>002</span><i /><span>003</span><i /><span>END / ?</span></motion.div><motion.div className="work-sequence-track" style={{ scaleX: workRailProgress }} /></div>
+        <div className="project-list">{projects.map((project, index) => <article className={`project-row project-row-${index + 1}`} data-cursor="VIEW ↗" key={project.id}><button className="project-row-trigger" onClick={() => openProject(project)} aria-label={`Open build ${project.id}: ${project.title}`} /><span className="project-index">{project.id}<i>↗</i></span><div className="project-main"><div className="project-heading"><motion.h3 layoutId={`project-title-${project.id}`}>{project.title}</motion.h3><span className="project-year">{project.year}</span></div><p>{project.description}</p><div className="project-meta"><span>{project.stack.join(' · ')}</span><b>STATUS / {project.status}</b></div></div><ProjectArtifact project={project} /><span className="project-open">OPEN BUILD <i>↗</i></span><span className="row-end">↗</span></article>)}</div>
         <div className="work-note"><span>INDEX / 001—003</span><p>WORK IS SHOWN AS IT WAS THOUGHT THROUGH.<br />SOME BUILDS ARE STUDIES. ALL ARE IN PROGRESS.</p></div>
       </section>
 
@@ -169,14 +241,15 @@ function App() {
 
       <section className="profile section-wrap" id="profile">
         <div className="section-topline"><span>07 — PROFILE</span><span>OPERATOR DETAILS</span><span>IDENTITY / 01</span></div>
-        <div className="profile-layout"><div className="profile-title"><p className="eyebrow">THE PERSON BEHIND THE PROCESS</p><h2>Made by<br /><em>a person.</em></h2><div className="profile-index">IDENTITY / RECORD 01</div></div><div className="profile-content"><div className="identity-table"><div><span>NAME</span><strong>YOUR NAME</strong></div><div><span>ROLE</span><strong>DEVELOPER</strong></div><div><span>BASED IN</span><strong>YOUR CITY</strong></div><div><span>CURRENT OBJECTIVE</span><strong>BUILD USEFUL THINGS, WITH CARE.</strong></div></div><p className="profile-story">I work across interface, application logic and the seams between them. I’m interested in software that makes a complicated thing feel understandable—and in the small decisions that make it hold together.</p><p className="profile-story secondary">BUILD// is the working record: finished projects, open questions and notes on what changed. It’s a better picture of the work than a list of titles ever could be.</p><button className="text-link" onClick={() => navigate('transmission')}>START A CONVERSATION <span>↘</span></button></div></div>
+        <div className="profile-layout"><div className="profile-title"><p className="eyebrow">THE PERSON BEHIND THE PROCESS</p><h2>Made by<br /><em>a person.</em></h2><div className="profile-index">IDENTITY / RECORD 01</div></div><div className="profile-content"><div className="identity-table"><div><span>NAME</span><strong>YOUR NAME</strong></div><div><span>ROLE</span><strong>DEVELOPER</strong></div><div><span>BASED IN</span><strong>YOUR CITY</strong></div><div><span>CURRENT OBJECTIVE</span><strong>BUILD USEFUL THINGS, WITH CARE.</strong></div></div><p className="profile-story">I work across interface, application logic and the seams between them. I’m interested in software that makes a complicated thing feel understandable—and in the small decisions that make it hold together.</p><p className="profile-story secondary">BUILD// is the working record: finished projects, open questions and notes on what changed. It’s a better picture of the work than a list of titles ever could be.</p><button className="text-link" data-magnetic data-cursor="OPEN ↗" onClick={() => navigate('transmission')}>START A CONVERSATION <span>↘</span></button></div></div>
       </section>
 
-      <section className="transmission section-wrap" id="transmission"><div className="section-topline"><span>08 — TRANSMISSION</span><span>CHANNEL OPEN</span><span>END OF INDEX / BEGINNING OF A THREAD</span></div><div className="transmission-layout"><p className="eyebrow">HAVE SOMETHING<br />WORTH BUILDING?</p><div><h2>Let’s make<br /><em>it make sense.</em></h2><a className="transmission-link" href="mailto:hello@example.com"><span>SEND A MESSAGE</span><b>hello@example.com</b><i>↗</i></a><div className="social-links"><a href="https://github.com" target="_blank" rel="noreferrer">GITHUB <span>↗</span></a><a href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN <span>↗</span></a></div></div></div><footer className="site-footer"><Mark /><span>BUILT WITH INTENTION / 2026</span><button onClick={() => navigate('core')}>BACK TO CORE ↑</button></footer></section>
+      <section className="transmission section-wrap" id="transmission"><div className="section-topline"><span>08 — TRANSMISSION</span><span>CHANNEL OPEN</span><span>END OF INDEX / BEGINNING OF A THREAD</span></div><div className="transmission-layout"><p className="eyebrow">HAVE SOMETHING<br />WORTH BUILDING?</p><div><h2>Let’s make<br /><em>it make sense.</em></h2><a className="transmission-link" data-magnetic data-cursor="OPEN ↗" href="mailto:hello@example.com"><span>SEND A MESSAGE</span><b>hello@example.com</b><i>↗</i></a><div className="social-links"><a data-cursor="OPEN ↗" href="https://github.com" target="_blank" rel="noreferrer">GITHUB <span>↗</span></a><a data-cursor="OPEN ↗" href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN <span>↗</span></a></div></div></div><footer className="site-footer"><Mark /><span>BUILT WITH INTENTION / 2026</span><button data-magnetic onClick={() => navigate('core')}>BACK TO CORE ↑</button></footer></section>
     </main>
     <button className="floating-search" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">⌕ <span>FIND</span><kbd>⌘ K</kbd></button>
     <AnimatePresence>{selectedProject && <ProjectDetail project={selectedProject} close={() => setSelectedProject(null)} />}{paletteOpen && <CommandPalette close={() => setPaletteOpen(false)} navigate={navigate} openProject={openProject} />}</AnimatePresence>
-  </>
+    <ContextCursor />
+  </></MotionConfig>
 }
 
 export default App

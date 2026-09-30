@@ -4,7 +4,7 @@ import { entries, experiments, projects, systems, type Project } from './data/co
 
 const nav = [
   ['01', 'CORE', 'core'], ['02', 'WORK', 'work'], ['03', 'LAB', 'lab'],
-  ['04', 'SYSTEM', 'system'], ['05', 'LOG', 'log'], ['06', 'ARCHIVE', 'archive'], ['07', 'PROFILE', 'profile'],
+  ['04', 'CRAFT', 'craft'], ['05', 'SYSTEM', 'system'], ['06', 'LOG', 'log'], ['07', 'ARCHIVE', 'archive'], ['08', 'PROFILE', 'profile'],
 ]
 
 function Mark({ className = '' }: { className?: string }) {
@@ -57,7 +57,7 @@ function Header({ active, onNavigate, onPalette }: { active: string; onNavigate:
     <header className="mobile-header"><button className="brand-button" onClick={() => navigate('core')} aria-label="BUILD home"><Mark /></button><span className="online"><i /> ONLINE</span><button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>MENU <span>{menuOpen ? '×' : '+'}</span></button></header>
     <AnimatePresence>{menuOpen && <motion.div className="mobile-menu" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
       {nav.map(([n, label, id]) => <button key={id} onClick={() => navigate(id)}><small>{n}</small>{label}<span>↗</span></button>)}
-      <button onClick={() => navigate('transmission')}><small>08</small>TRANSMISSION<span>↗</span></button>
+      <button onClick={() => navigate('transmission')}><small>09</small>TRANSMISSION<span>↗</span></button>
     </motion.div>}</AnimatePresence>
     <aside className="rail">
       <button className="brand-button rail-brand" onClick={() => navigate('core')}><Mark /></button>
@@ -201,10 +201,10 @@ function App() {
     <Header active={active} onNavigate={navigate} onPalette={() => setPaletteOpen(true)} />
     <main>
       <section className="core section-wrap" id="core" ref={coreRef}>
-        <div className="section-topline"><span>01 — CORE</span><span>PERSONAL BUILD ENVIRONMENT</span><span>PROFILE / WORKING COPY</span></div>
+        <div className="section-topline"><span>01 — CORE</span><span>PERSONAL BUILD ENVIRONMENT</span><span>KAPISH / 19</span></div>
         <div className="hero-layout"><div className="hero-copy"><p className="eyebrow">BUILD// 01.0 <span>·</span> A DEVELOPER, IN SYSTEM</p><motion.h1 className="hero-kinetic" style={{ y: heroY, letterSpacing: heroTracking }} aria-label="I build digital systems"><AnimatePresence initial={false}><motion.span className={`hero-frame ${heroFrame === 2 ? 'is-wide' : ''} ${heroFrame === 3 ? 'is-final' : ''}`} key={heroFrame} initial={{ clipPath: 'inset(100% 0 0 0)', y: 35, opacity: 0, scale: .985 }} animate={{ clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1, scale: 1 }} exit={{ clipPath: 'inset(0 0 100% 0)', y: -22, opacity: 0, scale: 1.015 }} transition={{ duration: .56, ease: [.22, 1, .36, 1] }}><span>{heroFrames[heroFrame].first}</span>{heroFrames[heroFrame].second && <span>{heroFrames[heroFrame].second}</span>}</motion.span></AnimatePresence></motion.h1><p className="hero-statement">I BUILD DIGITAL SYSTEMS<span>.</span></p><div className="hero-bottom"><p>Software takes shape through decisions.<br />This is a record of how they get made.</p><button className="text-link" data-magnetic data-cursor="OPEN ↗" onClick={() => navigate('work')}>EXPLORE THE BUILDS <span>↓</span></button></div></div>
-          <aside className="hero-aside"><div className="system-stamp"><div className="stamp-top"><span>BUILD// INDEX</span><span>RECORD / OPEN</span></div><div className="stamp-mark"><span>B</span><i /><span>01</span></div><div className="stamp-bottom"><span>HUMAN INPUT</span><span>→</span><span>SYSTEM OUTPUT</span></div></div><div className="status-block"><div className="status-title"><span>SYSTEM STATUS</span><span className="online"><i /> ONLINE</span></div><div className="status-item"><span>FOCUS</span><strong>FULL STACK / AI</strong></div><div className="status-item"><span>MODE</span><strong>BUILDING</strong></div></div><p className="hero-aside-note">A WORKING INDEX OF<br />THOUGHT, CODE &amp; ITERATION.</p></aside></div>
-        <div className="core-footer"><span>WEB <b>·</b> SOFTWARE <b>·</b> EXPERIMENTS</span><span>SCROLL TO INSPECT <i>↓</i></span></div>
+          <aside className="hero-aside"><div className="system-stamp"><div className="stamp-top"><span>BUILD// INDEX</span><span>RECORD / OPEN</span></div><div className="stamp-mark"><span>B</span><i /><span>01</span></div><div className="stamp-bottom"><span>HUMAN INPUT</span><span>→</span><span>SYSTEM OUTPUT</span></div></div><div className="status-block"><div className="status-title"><span>SYSTEM STATUS</span><span className="online"><i /> ONLINE</span></div><div className="status-item"><span>DEFAULT MODE</span><strong>DETAIL OBSESSED</strong></div><div className="status-item"><span>CURRENT STATE</span><strong>ITERATING...</strong></div></div><p className="hero-aside-note">BUILD IT. BREAK IT.<br />REFINE IT. REPEAT.</p></aside></div>
+        <div className="core-footer"><span>BUILD IT <b>·</b> BREAK IT <b>·</b> REFINE IT <b>·</b> REPEAT</span><span>SCROLL TO INSPECT <i>↓</i></span></div>
       </section>
 
       <section className="work section-wrap" id="work" ref={workRef}>
@@ -222,29 +222,50 @@ function App() {
         <div className="lab-foot"><span>LAB NOTE / ITEMS MAY CHANGE WITHOUT NOTICE</span><span>OPEN ENDED BY DESIGN ↗</span></div>
       </section>
 
+      <section className="craft section-wrap" id="craft">
+        <div className="section-topline"><span>04 — CRAFT / 02</span><span>WORKING PHILOSOPHY</span><span>ITERATION / ACTIVE</span></div>
+        <div className="craft-statement">
+          <p className="eyebrow">A STANDARD I RETURN TO</p>
+          <h2>I DON’T STOP<br />WHEN IT WORKS.<br /><span className="craft-quiet">I STOP WHEN IT</span><strong>FEELS RIGHT.</strong></h2>
+          <p className="craft-repeat">BUILD IT. BREAK IT. REFINE IT. REPEAT.</p>
+        </div>
+        <div className="craft-principle">
+          <div className="craft-principle-index"><span>CRAFT / 02</span><i>↘</i></div>
+          <h3>FUNCTION<br />IS THE START.<br /><span>DETAIL IS THE<br />DIFFERENCE.</span></h3>
+          <div className="craft-copy"><p>I enjoy the part most people don’t see: the small adjustments that turn something functional into something considered.</p><p>Typography, spacing, motion, interaction, hierarchy. I keep refining until the experience feels complete.</p></div>
+        </div>
+        <div className="iteration">
+          <div className="iteration-heading"><span className="eyebrow">A PROCESS, NOT A STRAIGHT LINE</span><span className="iteration-caption">THE BUILD LOOP / 07 STEPS</span></div>
+          <ol className="iteration-steps">{['IDEA', 'BUILD', 'TEST', 'BREAK', 'REFINE', 'POLISH', 'SHIP'].map((step, index) => <li key={step} className={step === 'REFINE' ? 'iteration-emphasis' : ''}><small>0{index + 1}</small><span>{step}</span></li>)}</ol>
+          <p className="iteration-end"><span>NOT PERFECT.</span><strong>BETTER.</strong></p>
+        </div>
+      </section>
+
       <section className="system section-wrap" id="system">
-        <div className="section-topline"><span>04 — SYSTEM</span><span>CAPABILITIES / CURRENT TOOLSET</span><span>NO SCORES. JUST CONTEXT.</span></div>
+        <div className="section-topline"><span>05 — SYSTEM</span><span>CAPABILITIES / CURRENT TOOLSET</span><span>NO SCORES. JUST CONTEXT.</span></div>
         <div className="system-layout"><div className="system-intro"><p className="eyebrow">TOOLS ARE A MEANS</p><h2>Built across<br /><em>the stack.</em></h2><p>Technologies are useful in context. Here’s the kind of work each one helps make possible.</p><div className="tech-context"><span className="eyebrow">IN FOCUS</span><strong>{hoverTech.name}</strong><span>{hoverTech.note}</span><small>{hoverTech.group} / WORKING KNOWLEDGE</small></div></div>
           <div className="system-groups">{['INTERFACE', 'APPLICATION', 'DATA', 'RESEARCH'].map((group) => <div className="system-group" key={group}><span className="group-label">{group}</span><div className="tech-list">{systems.filter((item) => item.group === group).map((item) => <button key={item.name} className={hoverTech.name === item.name ? 'selected' : ''} onMouseEnter={() => setHoverTech(item)} onFocus={() => setHoverTech(item)} onClick={() => setHoverTech(item)}>{item.name}<span>↗</span></button>)}</div></div>)}</div></div>
         <p className="system-foot">A TOOLSET IS A SNAPSHOT, NOT A SCORECARD. <span>LAST REVIEWED / 2026</span></p>
       </section>
 
       <section className="log section-wrap" id="log">
-        <div className="section-topline"><span>05 — LOG</span><span>DEVELOPMENT JOURNAL</span><span>RECENT ACTIVITY</span></div>
+        <div className="section-topline"><span>06 — LOG</span><span>DEVELOPMENT JOURNAL</span><span>RECENT ACTIVITY</span></div>
         <div className="log-layout"><div className="log-intro"><p className="eyebrow">A RECORD OF CHANGE</p><h2>Notes from<br /><em>the process.</em></h2><p>Not a changelog of features. A short record of why the system shifted.</p></div><div className="log-list">{entries.map((entry, i) => <article className={`log-entry ${openEntry === i ? 'expanded' : ''}`} key={entry.date}><button onClick={() => setOpenEntry(openEntry === i ? null : i)} aria-expanded={openEntry === i}><span className="log-date">{entry.date}</span><strong>{entry.title}</strong><span className="log-plus">{openEntry === i ? '−' : '+'}</span></button><AnimatePresence initial={false}>{openEntry === i && <motion.div className="log-detail" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}><div><span>WHY</span><p>{entry.why}</p></div><div><span>WHAT CHANGED</span><p>{entry.changed}</p></div><div><span>RESULT</span><p>A clearer path through the work.</p></div></motion.div>}</AnimatePresence></article>)}</div></div>
       </section>
 
       <section className="archive section-wrap" id="archive">
-        <div className="section-topline"><span>06 — ARCHIVE</span><span>OLDER ITERATIONS</span><span>2024—2026</span></div>
+        <div className="section-topline"><span>07 — ARCHIVE</span><span>OLDER ITERATIONS</span><span>2024—2026</span></div>
         <div className="archive-layout"><div><p className="eyebrow">NOTHING DISAPPEARS</p><h2>Earlier<br /><em>versions.</em></h2><p className="archive-desc">A record of work that led somewhere, even when the destination changed.</p></div><div className="archive-years">{['2026', '2025', '2024'].map((year, i) => <div className={`archive-year ${openYear === year ? 'open' : ''}`} key={year}><button onClick={() => setOpenYear(openYear === year ? null : year)} aria-expanded={openYear === year}><span className="archive-year-number">{year}</span><span>{i === 0 ? 'CURRENT INDEX' : i === 1 ? 'FIELD STUDIES' : 'FIRST ITERATIONS'}</span><b>{openYear === year ? '−' : '+'}</b></button><AnimatePresence initial={false}>{openYear === year && <motion.div className="archive-items" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>{projects.filter((project) => project.year === year).map((project) => <button key={project.id} onClick={() => openProject(project)}><span>{project.title}</span><small>{project.status}</small><i>↗</i></button>)}{projects.filter((project) => project.year === year).length === 0 && <p>NO RECORDS IN THIS INDEX.</p>}</motion.div>}</AnimatePresence></div>)}</div></div>
       </section>
 
       <section className="profile section-wrap" id="profile">
-        <div className="section-topline"><span>07 — PROFILE</span><span>OPERATOR DETAILS</span><span>IDENTITY / 01</span></div>
-        <div className="profile-layout"><div className="profile-title"><p className="eyebrow">THE PERSON BEHIND THE PROCESS</p><h2>Made by<br /><em>a person.</em></h2><div className="profile-index">IDENTITY / RECORD 01</div></div><div className="profile-content"><div className="identity-table"><div><span>NAME</span><strong>YOUR NAME</strong></div><div><span>ROLE</span><strong>DEVELOPER</strong></div><div><span>BASED IN</span><strong>YOUR CITY</strong></div><div><span>CURRENT OBJECTIVE</span><strong>BUILD USEFUL THINGS, WITH CARE.</strong></div></div><p className="profile-story">I work across interface, application logic and the seams between them. I’m interested in software that makes a complicated thing feel understandable—and in the small decisions that make it hold together.</p><p className="profile-story secondary">BUILD// is the working record: finished projects, open questions and notes on what changed. It’s a better picture of the work than a list of titles ever could be.</p><button className="text-link" data-magnetic data-cursor="OPEN ↗" onClick={() => navigate('transmission')}>START A CONVERSATION <span>↘</span></button></div></div>
+        <div className="section-topline"><span>08 — PROFILE</span><span>OPERATOR DETAILS</span><span>IDENTITY / 01</span></div>
+        <div className="profile-layout"><div className="profile-title"><p className="eyebrow">COMPUTER SCIENCE / JACK OF ALL TRADES</p><h2>I BUILD<br /><span>+</span><br /><em>I DESIGN.</em></h2><div className="profile-index">KAPISH BISHT / 19</div></div><div className="profile-content"><div className="identity-table"><div><span>NAME</span><strong>KAPISH BISHT</strong></div><div><span>ROLE</span><strong>DEVELOPER</strong></div><div><span>BASED IN</span><strong>LUDHIANA</strong></div><div><span>CURRENT OBJECTIVE</span><strong>BUILD USEFUL THINGS, WITH CARE</strong></div><div><span>STUDY</span><strong>COMPUTER SCIENCE</strong></div></div><p className="profile-story">I’m Kapish Bisht, a 19-year-old Computer Science student and developer from Ludhiana. A jack of all trades by curiosity, I move between code, systems, visual design, and interaction. I keep refining an idea long after it works — adjusting the details until it feels right.</p><div className="practice-list"><div><span>01 / BUILD</span><p>CODE<br />SYSTEMS<br />INTERACTIONS</p></div><div><span>02 / DESIGN</span><p>TYPOGRAPHY<br />MOTION<br />DETAIL</p></div></div><button className="text-link" data-magnetic data-cursor="OPEN ↗" onClick={() => navigate('transmission')}>START A CONVERSATION <span>↘</span></button></div></div>
       </section>
 
-      <section className="transmission section-wrap" id="transmission"><div className="section-topline"><span>08 — TRANSMISSION</span><span>CHANNEL OPEN</span><span>END OF INDEX / BEGINNING OF A THREAD</span></div><div className="transmission-layout"><p className="eyebrow">HAVE SOMETHING<br />WORTH BUILDING?</p><div><h2>Let’s make<br /><em>it make sense.</em></h2><a className="transmission-link" data-magnetic data-cursor="OPEN ↗" href="mailto:hello@example.com"><span>SEND A MESSAGE</span><b>hello@example.com</b><i>↗</i></a><div className="social-links"><a data-cursor="OPEN ↗" href="https://github.com" target="_blank" rel="noreferrer">GITHUB <span>↗</span></a><a data-cursor="OPEN ↗" href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN <span>↗</span></a></div></div></div><footer className="site-footer"><Mark /><span>BUILT WITH INTENTION / 2026</span><button data-magnetic onClick={() => navigate('core')}>BACK TO CORE ↑</button></footer></section>
+      <section className="signature-strip section-wrap" aria-label="Kapish Bisht signature"><span className="eyebrow">PROCESS / CONTINUES</span><p>STILL ITERATING.</p><span className="signature-name">— KAPISH BISHT</span><span className="signature-meta">19 / COMPUTER SCIENCE / BUILDING</span></section>
+
+        <section className="transmission section-wrap" id="transmission"><div className="section-topline"><span>09 — TRANSMISSION</span><span>CHANNEL OPEN</span><span>END OF INDEX / BEGINNING OF A THREAD</span></div><div className="transmission-layout"><p className="eyebrow">HAVE SOMETHING<br />WORTH BUILDING?</p><div><h2>Let’s make<br /><em>it make sense.</em></h2><a className="transmission-link" data-magnetic data-cursor="OPEN ↗" href="mailto:retroo.incognito@gmail.com"><span>SEND A MESSAGE</span><b>retroo.incognito@gmail.com</b><i>↗</i></a><div className="social-links"><a data-cursor="OPEN ↗" href="https://github.com/retroo-incognito" target="_blank" rel="noreferrer" aria-label="Kapish Bisht on GitHub">GITHUB <span>↗</span></a><a data-cursor="OPEN ↗" href="https://linkedin.com" target="_blank" rel="noreferrer">LINKEDIN <span>↗</span></a></div></div></div><footer className="site-footer"><Mark /><span>BUILT WITH INTENTION / 2026</span><button data-magnetic onClick={() => navigate('core')}>BACK TO CORE ↑</button></footer></section>
     </main>
     <button className="floating-search" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">⌕ <span>FIND</span><kbd>⌘ K</kbd></button>
     <AnimatePresence>{selectedProject && <ProjectDetail project={selectedProject} close={() => setSelectedProject(null)} />}{paletteOpen && <CommandPalette close={() => setPaletteOpen(false)} navigate={navigate} openProject={openProject} />}</AnimatePresence>

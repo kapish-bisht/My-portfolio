@@ -775,3 +775,86 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .craft:not(.entered) .craft-statement h2, .craft:not(.entered) .iteration-steps li { opacity: 1; clip-path: none; transform: none; }
 }
+
+/* Resume content: retain the BUILD// editorial system while prioritizing verified profile details. */
+.hero-copy h1.hero-name { position: static; display: block; min-height: 0; height: auto; overflow: visible; margin: 35px 0 12px -8px; font: 700 clamp(82px, 10.6vw, 155px)/.84 var(--display); letter-spacing: -.105em; }
+.hero-name span { color: transparent; -webkit-text-stroke: 1px var(--ink); }
+.hero-statement > span { color: var(--orange); }
+.hero-bottom p { max-width: 360px; line-height: 1.65; }
+.profile { background: var(--surface); }
+.profile-title h2 { margin: 23px 0 45px; font-size: clamp(48px, 6.1vw, 78px); }
+.profile-title h2 em { color: transparent; -webkit-text-stroke: 1px var(--ink); font-style: normal; }
+.profile-story { max-width: 510px; }
+.log-layout { grid-template-columns: 34% 1fr; gap: 8%; }
+.experience-content { border-top: 1px solid var(--line); }
+.experience-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 22px 0 19px; border-bottom: 1px solid var(--line); }
+.experience-heading .eyebrow { font-size: 8px; }
+.experience-heading h3 { margin: 9px 0 0; font: 600 clamp(21px, 2.4vw, 30px)/1.1 var(--display); letter-spacing: -.055em; }
+.experience-dates { font: 8px var(--mono); color: var(--muted); white-space: nowrap; padding-bottom: 4px; }
+.responsibility-list { list-style: none; padding: 10px 0; margin: 0; border-bottom: 1px solid var(--line); }
+.responsibility-list li { position: relative; padding: 11px 0 11px 20px; color: var(--secondary); font-size: 13px; line-height: 1.6; }
+.responsibility-list li::before { content: '↗'; position: absolute; left: 0; color: var(--orange); font: 11px var(--mono); }
+.featured-achievement { margin-top: 25px; border-left: 1px solid var(--orange); padding: 4px 0 4px 17px; }
+.featured-achievement .eyebrow { font-size: 8px; }
+.featured-achievement p { margin: 10px 0 13px; color: var(--ink); font-size: 14px; line-height: 1.65; max-width: 510px; }
+.featured-achievement a, .project-live-link { color: var(--secondary); text-decoration: none; font: 8px var(--mono); letter-spacing: .035em; }
+.featured-achievement a span, .project-live-link span { color: var(--orange); margin-left: 6px; }
+.featured-achievement a:hover, .project-live-link:hover { color: var(--orange); }
+.skill-tag { display: inline-flex; align-items: center; margin: 3px 8px 3px 0; padding: 8px 9px; border: 1px solid var(--line); font-size: 14px; }
+.system-layout { grid-template-columns: 34% 1fr; gap: 8%; }
+.project-row { grid-template-columns: 8% minmax(0, 1fr) 130px; gap: 12px; min-height: 0; padding: 30px 0; }
+.project-row > :not(.project-row-trigger) { pointer-events: auto; }
+.project-index { grid-column: 1; grid-row: 1; }
+.project-main { grid-column: 2; grid-row: 1; }
+.project-heading h3 { font-size: clamp(29px, 3.2vw, 44px); }
+.project-category { color: var(--orange) !important; font: 9px var(--mono) !important; letter-spacing: .03em; margin: 10px 0 0 !important; }
+.project-main > p:not(.project-category) { max-width: 650px; margin: 11px 0 14px; }
+.project-meta { display: block; line-height: 1.8; }
+.project-contribution, .project-achievement { font-size: 11px !important; margin: 11px 0 0 !important; line-height: 1.65 !important; }
+.project-contribution b, .project-achievement b { color: var(--muted); font: 8px var(--mono); letter-spacing: .03em; }
+.project-achievement { color: var(--secondary) !important; }
+.project-actions { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 15px; align-self: end; padding-bottom: 2px; }
+.project-open { display: block; border: 0; padding: 0; background: transparent; font: 8px var(--mono); color: var(--secondary); cursor: pointer; }
+.project-open i { font-style: normal; color: var(--orange); padding-left: 6px; }
+.project-live-link { white-space: nowrap; }
+.work-note { border-top: 1px solid var(--line); margin-top: 3px; }
+.education-record { border-top: 1px solid var(--line); }
+.education-record > div { min-height: 57px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 12px; }
+.education-record span { color: var(--muted); font: 8px var(--mono); }
+.education-record strong { font: 10px var(--mono); font-weight: 400; }
+.detail-heading { display: block; }
+.detail-heading h2 { font-family: var(--display); }
+.detail-heading .project-live-link { display: inline-block; margin-top: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.detail-block > p { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .hero-copy h1.hero-name { font-size: clamp(61px, 16vw, 102px); margin: 24px 0 8px -4px; }
+  .hero-bottom p { font-size: 12px; }
+  .profile-title h2 { margin: 17px 0 24px; }
+  .log-layout { gap: 32px; }
+  .experience-heading { align-items: flex-start; flex-direction: column; gap: 10px; padding: 18px 0; }
+  .experience-heading h3 { font-size: 21px; }
+  .experience-dates { font-size: 7px; }
+  .responsibility-list li { font-size: 11px; }
+  .featured-achievement p { font-size: 12px; }
+  .project-row { grid-template-columns: 34px minmax(0, 1fr) 17px; gap: 8px; padding: 22px 0; }
+  .project-index { grid-column: 1; grid-row: 1; display: block; }
+  .project-main { grid-column: 2 / 4; grid-row: 1; }
+  .project-heading h3 { font-size: 26px; }
+  .project-category { font-size: 7px !important; }
+  .project-main > p:not(.project-category) { font-size: 11px; }
+  .project-meta { font-size: 7px; }
+  .project-contribution, .project-achievement { font-size: 10px !important; }
+  .project-actions { grid-column: 2 / 4; grid-row: 2; flex-direction: row; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .project-open, .project-live-link { font-size: 7px; }
+  .education-record > div { grid-template-columns: 36% 1fr; }
+  .education-record strong { font-size: 8px; }
+  .detail-heading { display: block; }
+}
+@media (max-width: 760px) {
+  .core .section-topline span:last-child::after { content: 'KAPISH BISHT'; }
+}
+@media (min-width: 761px) and (max-width: 850px) {
+  .hero-bottom { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .hero-bottom p { max-width: 275px; margin: 0; }
+}

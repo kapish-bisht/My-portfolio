@@ -35,17 +35,49 @@ export const projects: Project[] = [
 ]
 
 export const systems = [
-  { name: 'JavaScript', group: 'LANGUAGES' },
-  { name: 'TypeScript', group: 'LANGUAGES' },
-  { name: 'HTML5', group: 'FRONTEND' },
-  { name: 'CSS3', group: 'FRONTEND' },
-  { name: 'SCSS', group: 'FRONTEND' },
-  { name: 'React', group: 'FRONTEND' },
-  { name: 'Angular', group: 'FRONTEND' },
-  { name: 'Node.js', group: 'BACKEND' },
-  { name: 'Express.js', group: 'BACKEND' },
-  { name: 'MongoDB', group: 'BACKEND' },
-  { name: 'Git', group: 'TOOLS' },
-  { name: 'GitHub', group: 'TOOLS' },
-  { name: 'SEO', group: 'TOOLS' },
+  {
+    number: '01',
+    name: 'FULL-STACK ECOSYSTEMS',
+    note: 'MERN project work · MEAN in development',
+    featured: true,
+    skills: ['MERN Stack', 'MEAN Stack'],
+  },
+  {
+    number: '02',
+    name: 'FRONTEND ENGINEERING',
+    skills: ['React', 'Angular', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'SCSS'],
+  },
+  {
+    number: '03',
+    name: 'CREATIVE FRONTEND & UI ENGINEERING',
+    note: 'Design-minded implementation · engineering-led practice',
+    featured: true,
+    skills: [
+      'Creative Web Development', 'UI Engineering', 'Responsive Web Design',
+      'Interactive Interfaces', 'Motion & Animation', 'Micro-interactions',
+      'Design Systems', 'Visual Hierarchy', 'Modern UI Implementation',
+      'Scroll-based Experiences', 'Frontend Performance Optimization',
+    ],
+  },
+  {
+    number: '04',
+    name: 'BACKEND & DATABASES',
+    skills: ['Node.js', 'Express.js', 'MongoDB'],
+  },
+  {
+    number: '05',
+    name: 'AI & EMERGING TECHNOLOGIES',
+    note: 'Exploring · growing capabilities',
+    emerging: true,
+    skills: [
+      'Generative AI Fundamentals', 'Large Language Models (LLMs)', 'Prompt Engineering',
+      'Retrieval-Augmented Generation (RAG)', 'AI API Integration',
+      'AI-assisted Development', 'AI Workflow Automation',
+    ],
+  },
+  {
+    number: '06',
+    name: 'TOOLS & WORKFLOW',
+    skills: ['Git', 'GitHub', 'SEO', 'Vercel'],
+  },
 ]

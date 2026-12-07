@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { MotionConfig, useReducedMotion } from 'framer-motion'
 import InkCanvas from './components/InkCanvas'
 import { projects, systems } from './data/content'
@@ -22,8 +22,10 @@ export default function CreativePortfolio() {
   const reduceMotion = useReducedMotion()
   const [menuOpen,setMenuOpen] = useState(false)
   const [active,setActive] = useState('about')
-  const [cursor,setCursor] = useState({x:-100,y:-100})
   const [playgroundMode,setPlaygroundMode] = useState<'ink'|'type'>('ink')
+  const [cursor,setCursor] = useState({x:-100,y:-100,angle:0,stretch:0})
+
+  const previousPointer = useRef({x:-100,y:-100})
 
   useEffect(() => {
     document.body.classList.add('kinetic-ready')
@@ -37,7 +39,27 @@ export default function CreativePortfolio() {
     }, { threshold:.12, rootMargin:'-10% 0px -45% 0px' })
     sections.forEach(section => observer.observe(section))
 
-    const onPointer = (event:PointerEvent) => setCursor({x:event.clientX,y:event.clientY})
+    const onPointer = (event:PointerEvent) => {
+      const dx = event.clientX - previousPointer.current.x
+      const dy = event.clientY - previousPointer.current.y
+      const speed = Math.min(Math.hypot(dx, dy), 32)
+      const angle = Math.abs(dx) + Math.abs(dy) > 1 ? Math.atan2(dy, dx) * 180 / Math.PI : 0
+      previousPointer.current = {x:event.clientX,y:event.clientY}
+      setCursor({x:event.clientX,y:event.clientY,angle,stretch:speed})
+      document.body.classList.add('cursor-active')
+    }
+    const onPointerLeaveWindow = () => document.body.classList.remove('cursor-active')
+    const onPointerOver = (event:PointerEvent) => {
+      const target = event.target as HTMLElement
+      if (target.closest('a,button,[role="button"],[data-magnetic],.project-image')) document.body.classList.add('cursor-hover')
+      else document.body.classList.remove('cursor-hover')
+    }
+    const onPointerOut = (event:PointerEvent) => {
+      const target = event.target as HTMLElement
+      if (!target.closest('a,button,[role="button"],[data-magnetic],.project-image')) document.body.classList.remove('cursor-hover')
+    }
+    const onPointerDown = () => document.body.classList.add('cursor-pressed')
+    const onPointerUp = () => document.body.classList.remove('cursor-pressed')
     const onScroll = () => {
       sections.forEach(section => {
         const rect = section.getBoundingClientRect()
@@ -65,6 +87,11 @@ export default function CreativePortfolio() {
     })
 
     window.addEventListener('pointermove',onPointer)
+    window.addEventListener('pointerleave',onPointerLeaveWindow)
+    window.addEventListener('pointerover',onPointerOver)
+    window.addEventListener('pointerout',onPointerOut)
+    window.addEventListener('pointerdown',onPointerDown)
+    window.addEventListener('pointerup',onPointerUp)
     window.addEventListener('scroll',onScroll,{passive:true})
     onScroll()
 
@@ -85,6 +112,11 @@ export default function CreativePortfolio() {
       observer.disconnect()
 
       window.removeEventListener('pointermove',onPointer)
+      window.removeEventListener('pointerleave',onPointerLeaveWindow)
+      window.removeEventListener('pointerover',onPointerOver)
+      window.removeEventListener('pointerout',onPointerOut)
+      window.removeEventListener('pointerdown',onPointerDown)
+      window.removeEventListener('pointerup',onPointerUp)
       window.removeEventListener('scroll',onScroll)
       window.removeEventListener('popstate',applyHash)
       magneticElements.forEach(element => {
@@ -94,6 +126,8 @@ export default function CreativePortfolio() {
     }
   }, [reduceMotion])
 
+  const cursorStyle = { transform: `translate3d(${cursor.x}px,${cursor.y}px,0)`, '--cursor-angle': `${cursor.angle}deg`, '--cursor-stretch': `${cursor.stretch}px` } as CSSProperties
+
   const navigate = (id:string) => {
     setMenuOpen(false)
     setActive(id)
@@ -102,7 +136,7 @@ export default function CreativePortfolio() {
   }
 
   return <MotionConfig reducedMotion="user">
-    {!reduceMotion && <div className="creative-cursor" style={{transform:`translate3d(${cursor.x}px,${cursor.y}px,0)`}} aria-hidden="true"/>}
+    {!reduceMotion && <div className="creative-cursor" style={cursorStyle} aria-hidden="true"><i/><b/><span/></div>}
     <div className="scroll-progress" aria-hidden="true"><i/></div>
     <header className="creative-nav" aria-label="Primary navigation"><button className="name-lockup" onClick={() => navigate('top')}><strong>KAPISH</strong><span>BISHT</span></button><nav>{nav.map(([,label,id]) => <button key={id} className={active===id?'active':''} onClick={()=>navigate(id)}><span>{label}</span><i/></button>)}</nav><button className="menu-button" onClick={()=>setMenuOpen(open=>!open)} aria-expanded={menuOpen}><span>{menuOpen?'Close':'Menu'}</span><i/></button></header>
     {menuOpen && <div className="mobile-navigation">{nav.map(([,label,id],index)=><button key={id} onClick={()=>navigate(id)}><span>0{index+1}</span>{label}<i>↗</i></button>)}</div>}

@@ -48,3 +48,21 @@ body.kinetic-ready .editorial-section.is-visible .project-image{clip-path:inset(
 @media(prefers-reduced-motion:reduce){
   .kinetic-line-inner,.directional-support,.directional-label>*,.project-image{animation:none!important;transition:none!important;transform:none!important;opacity:1!important;clip-path:inset(0)!important}
 }
+
+/* Directional ink-thread cursor */
+@media (pointer:fine){
+  body{cursor:none}
+  a,button,[role="button"]{cursor:none}
+  .creative-cursor{position:fixed;z-index:100;left:-18px!important;top:-18px!important;width:36px!important;height:36px!important;border:0!important;border-radius:0!important;background:transparent!important;display:block!important;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity .16s}
+  body.cursor-active .creative-cursor{opacity:1}
+  .creative-cursor i{position:absolute;left:15px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--orange);transition:transform .18s cubic-bezier(.16,.84,.24,1)}
+  .creative-cursor b{position:absolute;left:-16px;top:17px;width:28px;height:1px;background:rgba(255,90,31,.72);transform-origin:right center;transform:rotate(var(--cursor-angle));transition:width .18s cubic-bezier(.16,.84,.24,1),background .18s}
+  .creative-cursor span{position:absolute;left:-5px;top:15px;width:10px;height:3px;border-radius:50%;background:rgba(255,90,31,.22);transform-origin:center;transform:rotate(var(--cursor-angle));filter:blur(.2px);transition:width .18s,transform .12s}
+  body.cursor-hover .creative-cursor i{transform:scale(2.15)}
+  body.cursor-hover .creative-cursor b{width:48px;height:2px;background:var(--orange)}
+  body.cursor-hover .creative-cursor span{width:18px;height:6px;background:rgba(255,90,31,.28)}
+  body.cursor-pressed .creative-cursor i{transform:scale(.55)}
+  body.cursor-pressed .creative-cursor b{width:58px}
+}
+@media(pointer:coarse),(prefers-reduced-motion:reduce){.creative-cursor{display:none!important}}
+@media(max-width:760px){.creative-cursor{display:none!important}body{cursor:auto!important}a,button,[role="button"]{cursor:pointer!important}}

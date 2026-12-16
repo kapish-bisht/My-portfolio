@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AnimatePresence,
   MotionConfig,
@@ -6,531 +6,428 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'framer-motion'
 import { portfolio, projects, systems } from './data/content'
 
 const navigation = [
-  { id: 'about', label: 'Summary' },
+  { id: 'top', label: 'Home' },
+  { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
-  { id: 'experience', label: 'Experience' },
   { id: 'work', label: 'Projects' },
-  { id: 'education', label: 'Education' },
-  { id: 'achievements', label: 'Achievements' },
-  { id: 'playground', label: 'Playground' },
+  { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ]
 
 function Loader() {
-  const skipButton = useRef<HTMLButtonElement>(null)
-  const [visible, setVisible] = useState(
-    () => !sessionStorage.getItem('portfolio-loader-seen'),
-  )
+  const [visible, setVisible] = useState(() => !sessionStorage.getItem('kapish-loader-seen'))
   const [progress, setProgress] = useState(0)
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     if (!visible) return
+    if (reduceMotion) {
+      setProgress(100)
+      setVisible(false)
+      sessionStorage.setItem('kapish-loader-seen', 'true')
+      return
+    }
 
-    sessionStorage.setItem('portfolio-loader-seen', 'true')
-    const startedAt = Date.now()
-    const timer = window.setInterval(() => {
-      const nextProgress = Math.min(100, Math.floor(((Date.now() - startedAt) / 2900) * 100))
-      setProgress(nextProgress)
-      if (nextProgress === 100) {
-        window.clearInterval(timer)
-        setVisible(false)
-      }
-    }, 25)
-
-    return () => window.clearInterval(timer)
-  }, [visible])
+    sessionStorage.setItem('kapish-loader-seen', 'true')
+    const started = performance.now()
+    let frame = 0
+    const tick = (now: number) => {
+      const next = Math.min(100, Math.floor(((now - started) / 900) * 100))
+      setProgress(next)
+      if (next < 100) frame = requestAnimationFrame(tick)
+      else setTimeout(() => setVisible(false), 180)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [visible, reduceMotion])
 
   useEffect(() => {
-    if (visible) skipButton.current?.focus()
-  }, [visible])
-
-  const skip = () => {
-    sessionStorage.setItem('portfolio-loader-seen', 'true')
-    setVisible(false)
-  }
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') skip()
-    if (event.key === 'Tab') {
-      event.preventDefault()
-      skipButton.current?.focus()
+    const skip = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && visible) setVisible(false)
     }
-  }
+    window.addEventListener('keydown', skip)
+    return () => window.removeEventListener('keydown', skip)
+  }, [visible])
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
           className="loader"
+          initial={{ y: 0 }}
+          exit={{ y: '-100%' }}
+          transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.76, 0, 0.24, 1] }}
           role="dialog"
-          aria-modal="true"
-          aria-label="Loading Kapish Bisht's portfolio"
-          tabIndex={-1}
-          onKeyDown={handleKeyDown}
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 0.1 }}
+          aria-label="Loading portfolio"
         >
-          <div className="loader-top">
-            <a className="wordmark" href="#top" aria-label="Kapish Bisht, home">
-              KB<span>.</span>
-            </a>
-            <button ref={skipButton} className="button button-outline loader-skip" onClick={skip}>
-              Skip
-            </button>
+          <button className="loader-skip" type="button" onClick={() => setVisible(false)}>SKIP [ESC]</button>
+          <div className="loader-mark">KAPISH<span>.</span></div>
+          <div className="loader-meta">
+            <span>CREATIVE DEVELOPER</span>
+            <strong>{String(progress).padStart(3, '0')}%</strong>
           </div>
-          <div className="loader-content">
-            <p className="eyebrow">PORTFOLIO / {portfolio.name.toUpperCase()}</p>
-            <p className="loader-name">{portfolio.name}</p>
-            <div
-              className="loader-track"
-              role="progressbar"
-              aria-label="Loading progress"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progress}
-            >
-              <motion.span
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: reduceMotion ? 0 : 0.04, ease: 'linear' }}
-              />
-            </div>
-            <p className="loader-progress">
-              LOADING <span>{String(progress).padStart(3, '0')}%</span>
-            </p>
-          </div>
-          <span className="loader-caption">WEB DEVELOPMENT / INDIA</span>
+          <div className="loader-track"><motion.i animate={{ scaleX: progress / 100 }} /></div>
         </motion.div>
       )}
     </AnimatePresence>
   )
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string
-  title: string
-  description?: string
-}) {
+function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
   const reduceMotion = useReducedMotion()
-
   return (
-    <div className="section-heading">
-      <p className="eyebrow">{eyebrow}</p>
-      <motion.h2
-        initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.55 }}
-        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {title}
-      </motion.h2>
-      {description && <p className="section-description">{description}</p>}
-    </div>
-  )
-}
-
-function ButtonLink({
-  href,
-  children,
-  variant = 'primary',
-  external = false,
-}: {
-  href: string
-  children: ReactNode
-  variant?: 'primary' | 'outline'
-  external?: boolean
-}) {
-  return (
-    <a
-      className={`button button-${variant}`}
-      href={href}
-      target={external ? '_blank' : undefined}
-      rel={external ? 'noreferrer' : undefined}
+    <motion.div
+      className={className}
+      initial={reduceMotion ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </a>
+    </motion.div>
   )
 }
 
-function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="tag">{children}</span>
-}
-
-function SiteHeader({ activeSection }: { activeSection: string }) {
-  const [menuOpen, setMenuOpen] = useState(false)
-
+function Header({ active }: { active: string }) {
+  const [open, setOpen] = useState(false)
   return (
     <header className="site-header">
-      <a className="wordmark" href="#top" aria-label="Kapish Bisht, home">
-        KB<span>.</span>
+      <a className="header-mark" href="#top" aria-label="Back to top">
+        <b>KB</b><i>.</i>
       </a>
-      <nav
-        className={`primary-nav${menuOpen ? ' is-open' : ''}`}
-        id="primary-navigation"
-        aria-label="Main navigation"
-      >
-        {navigation.map((item) => (
+      <nav className={`primary-nav ${open ? 'open' : ''}`} aria-label="Main navigation">
+        {navigation.slice(1).map((item) => (
           <a
             key={item.id}
             href={`#${item.id}`}
-            aria-current={activeSection === item.id ? 'location' : undefined}
-            onClick={() => setMenuOpen(false)}
+            aria-current={active === item.id ? 'location' : undefined}
+            onClick={() => setOpen(false)}
           >
             {item.label}
           </a>
         ))}
       </nav>
-      <a className="header-contact" href="#contact">
-        Get in touch <span aria-hidden="true">↗</span>
-      </a>
+      <a className="header-cta" href="#contact">LET'S TALK <span>↗</span></a>
       <button
         className="menu-toggle"
         type="button"
-        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={menuOpen}
-        aria-controls="primary-navigation"
-        onClick={() => setMenuOpen((open) => !open)}
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
       >
-        <span />
-        <span />
+        <span /><span />
       </button>
     </header>
   )
 }
 
-function ProjectCard({ project, index }: { project: (typeof projects)[number]; index: number }) {
-  const reduceMotion = useReducedMotion()
+function Ticker({ reverse = false }: { reverse?: boolean }) {
+  const text = 'CREATIVE DEVELOPMENT ✦ FULL-STACK ENGINEERING ✦ DESIGN MEETS TECHNOLOGY ✦ PIXELS TO PRODUCTION ✦ '
+  return (
+    <div className={`ticker ${reverse ? 'ticker-reverse' : ''}`} aria-label="Services ticker">
+      <div className="ticker-track">
+        <span>{text}</span><span aria-hidden="true">{text}</span>
+      </div>
+    </div>
+  )
+}
 
+function ProjectShowcase({ project, index }: { project: (typeof projects)[number]; index: number }) {
+  const reduceMotion = useReducedMotion()
+  const isEven = index % 2 === 1
   return (
     <motion.article
-      className="project-card"
-      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, delay: reduceMotion ? 0 : index * 0.1 }}
+      className={`project-showcase ${isEven ? 'project-reverse' : ''}`}
+      initial={reduceMotion ? false : { opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, amount: 0.16 }}
+      transition={{ duration: 0.5 }}
     >
-      <a
-        className="project-image-link"
+      <div className="project-number">0{index + 1}</div>
+      <motion.a
+        className="project-browser"
         href={project.href}
         target="_blank"
         rel="noreferrer"
-        aria-label={`Visit ${project.title} live website`}
+        aria-label={`Visit ${project.title}`}
+        initial={reduceMotion ? false : { clipPath: isEven ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }}
+        whileInView={{ clipPath: 'inset(0 0 0 0)' }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
       >
-        <img
-          className="project-image"
-          src={project.image}
-          alt={`${project.title} website preview`}
-          width="1108"
-          height="660"
-          loading="lazy"
-          decoding="async"
-        />
-        <span className="image-link-label">VIEW LIVE <span aria-hidden="true">↗</span></span>
-      </a>
-      <div className="project-card-content">
-        <p className="project-kicker">
-          <span>0{index + 1}</span> / {project.category}
-        </p>
+        <div className="browser-bar"><i /><i /><i /><span>{project.href.replace('https://', '')}</span></div>
+        <img src={project.image} alt={`${project.title} website preview`} width="1108" height="660" loading="lazy" />
+        <b>VIEW LIVE ↗</b>
+      </motion.a>
+      <div className="project-info">
+        <p className="meta-label">{project.category}</p>
         <h3>{project.title}</h3>
         <p className="project-description">{project.description}</p>
-        <div className="tag-list" aria-label={`${project.title} technologies`}>
-          {project.stack.map((item) => <Tag key={item}>{item}</Tag>)}
+        <ul className="project-tags" aria-label="Technology stack">
+          {project.stack.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+        <div className="project-actions">
+          <a href={project.href} target="_blank" rel="noreferrer">LAUNCH PROJECT <span>↗</span></a>
         </div>
-        <p className="project-contribution">
-          <strong>Contribution</strong>
-          {project.contribution}
-        </p>
-        {project.achievement && (
-          <p className="project-achievement">
-            <strong>Featured</strong>
-            {project.achievement}
-          </p>
-        )}
-        <a className="text-link" href={project.href} target="_blank" rel="noreferrer">
-          Visit live website <span aria-hidden="true">↗</span>
-        </a>
       </div>
     </motion.article>
   )
 }
 
-function PortfolioPage() {
-  const [activeSection, setActiveSection] = useState('top')
+export default function CreativePortfolio() {
+  const [active, setActive] = useState('top')
   const reduceMotion = useReducedMotion()
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const cursorDotRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll()
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.2 })
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 })
+  const statementX = useTransform(scrollYProgress, [0.5, 0.75], ['8%', '-15%'])
 
   useEffect(() => {
-    const updateActiveSection = () => {
-      const marker = window.innerHeight * 0.36
+    const update = () => {
+      const marker = window.innerHeight * 0.38
       let current = 'top'
-      for (const section of [{ id: 'top' }, ...navigation]) {
-        const element = document.getElementById(section.id)
-        if (element && element.getBoundingClientRect().top <= marker) current = section.id
+      for (const item of navigation) {
+        const element = document.getElementById(item.id)
+        const rect = element?.getBoundingClientRect()
+        if (rect && rect.top <= marker) current = item.id
       }
-      setActiveSection(current)
+      setActive(current)
     }
-
-    const updateFromHash = () => {
-      const id = window.location.hash.slice(1)
-      if (id === 'top' || navigation.some((item) => item.id === id)) setActiveSection(id)
-      else updateActiveSection()
-    }
-
-    window.addEventListener('scroll', updateActiveSection, { passive: true })
-    window.addEventListener('hashchange', updateFromHash)
-    updateActiveSection()
-
-    if (window.location.hash) requestAnimationFrame(updateFromHash)
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection)
-      window.removeEventListener('hashchange', updateFromHash)
-    }
+    window.addEventListener('scroll', update, { passive: true })
+    update()
+    return () => window.removeEventListener('scroll', update)
   }, [])
+
+  useEffect(() => {
+    if (reduceMotion || window.matchMedia('(pointer: coarse)').matches) return
+    let frame = 0
+    let x = -100
+    let y = -100
+    const move = (event: MouseEvent) => {
+      x = event.clientX
+      y = event.clientY
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        if (cursorRef.current) cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+        if (cursorDotRef.current) cursorDotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+        frame = 0
+      })
+    }
+    const enter = () => cursorRef.current?.classList.add('active')
+    const leave = () => cursorRef.current?.classList.remove('active')
+    window.addEventListener('mousemove', move, { passive: true })
+    const controls = document.querySelectorAll('a, button')
+    controls.forEach((element) => {
+      element.addEventListener('mouseenter', enter)
+      element.addEventListener('mouseleave', leave)
+    })
+    return () => {
+      window.removeEventListener('mousemove', move)
+      controls.forEach((element) => {
+        element.removeEventListener('mouseenter', enter)
+        element.removeEventListener('mouseleave', leave)
+      })
+      cancelAnimationFrame(frame)
+    }
+  }, [reduceMotion])
+
+  const orderedProjects = [
+    projects.find((project) => project.id === '02')!,
+    projects.find((project) => project.id === '03')!,
+    projects.find((project) => project.id === '01')!,
+  ]
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.div
-        className="scroll-progress"
-        style={{ scaleX: reduceMotion ? scrollYProgress : smoothProgress }}
-        aria-hidden="true"
-      />
-      <SiteHeader activeSection={activeSection} />
+      <div ref={cursorRef} className="custom-cursor" aria-hidden="true"><span>OPEN</span></div>
+      <div ref={cursorDotRef} className="cursor-dot" aria-hidden="true" />
+      <motion.div className="scroll-progress" style={{ scaleX: smoothProgress }} aria-hidden="true" />
+      <Header active={active} />
       <main>
-        <section className="hero section" id="top">
-          <div className="hero-inner content-width">
-            <motion.div
-              className="hero-copy"
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.12 }}
+        <section className="hero" id="top">
+          <div className="hero-grid">
+            <motion.p className="hero-kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }}>
+              FULL-STACK DEVELOPER / CREATIVE DEVELOPER
+            </motion.p>
+            <motion.h1
+              initial={reduceMotion ? false : { y: 120, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.9, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
-              <p className="eyebrow hero-eyebrow">
-                {portfolio.location} <span aria-hidden="true">/</span> {portfolio.availability}
-              </p>
-              <h1>{portfolio.name}<span>.</span></h1>
-              <p className="hero-role">{portfolio.role}</p>
-              <p className="hero-summary">{portfolio.summary}</p>
-              <div className="button-row">
-                <ButtonLink href="#work">View projects <span aria-hidden="true">↗</span></ButtonLink>
-                <ButtonLink href="#contact" variant="outline">Contact me <span aria-hidden="true">↗</span></ButtonLink>
+              <span>KAPISH</span>
+              <em>BISHT</em>
+            </motion.h1>
+            <div className="hero-art" aria-hidden="true">
+              <div className="hero-sun"><span>KB</span></div>
+              <div className="hero-sticker">FRONTEND<br />× FULL-STACK</div>
+              <div className="hero-code">{'{ CODE }'}<b>→</b>{'< CREATE />'}</div>
+            </div>
+            <motion.div className="hero-bottom" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
+              <p>BUILDING DIGITAL THINGS THAT<br /><strong>REFUSE TO LOOK ORDINARY.</strong></p>
+              <div className="hero-actions">
+                <a href="#work">EXPLORE MY WORK <span>↓</span></a>
+                <a href="#contact" className="outline">LET'S CONNECT <span>↗</span></a>
               </div>
             </motion.div>
-            <motion.div
-              className="hero-aside"
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.3 }}
-              aria-hidden="true"
-            >
-              <span className="hero-monogram">K<span>B</span></span>
-              <span className="hero-aside-caption">WEB / FULL-STACK</span>
-              <span className="hero-aside-index">01 — 09</span>
-            </motion.div>
           </div>
-          <a className="scroll-cue" href="#about">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a>
         </section>
 
-        <section className="section section-tint" id="about">
-          <div className="content-width">
-            <SectionHeading eyebrow="01 / SUMMARY" title="A little about me." />
-            <div className="summary-grid">
-              <div className="summary-copy">
+        <Ticker />
+
+        <section className="about section-cream" id="about">
+          <div className="section-shell">
+            <p className="section-index">01 / ABOUT</p>
+            <Reveal>
+              <h2>I BUILD DIGITAL PRODUCTS THAT FEEL <mark>CLEAR</mark>, HUMAN &amp; MEMORABLE.</h2>
+            </Reveal>
+            <div className="about-grid">
+              <div className="about-copy">
                 {portfolio.bio.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </div>
-              <dl className="facts-list">
-                {portfolio.facts.map((fact) => (
-                  <div key={fact.label}>
-                    <dt>{fact.label}</dt>
-                    <dd>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="about-profile">
+                <div className="profile-art" aria-hidden="true">
+                  <span className="profile-monogram">KB</span>
+                  <span className="profile-badge">OPEN TO<br />OPPORTUNITIES</span>
+                </div>
+                <dl>
+                  {portfolio.facts.map((fact) => (
+                    <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+            <div className="education-line">
+              <span>{portfolio.education.period}</span>
+              <strong>{portfolio.education.degree}</strong>
+              <span>{portfolio.education.institution}</span>
             </div>
           </div>
         </section>
 
-        <section className="section" id="skills">
-          <div className="content-width">
-            <SectionHeading
-              eyebrow="02 / SKILLS"
-              title="Tools for the work."
-              description={portfolio.skillsIntro}
-            />
+        <section className="skills section-red" id="skills">
+          <div className="section-shell">
+            <p className="section-index">02 / TECHNICAL SKILLS</p>
+            <div className="skills-heading">
+              <h2>MY DIGITAL<br />TOOLKIT.</h2>
+              <p>{portfolio.skillsIntro}</p>
+            </div>
             <div className="skills-grid">
               {systems.map((group, index) => (
-                <motion.article
-                  className="skill-card"
-                  key={group.number}
-                  initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: reduceMotion ? 0 : index * 0.07 }}
-                >
-                  <p className="skill-card-index">{group.number}</p>
+                <Reveal className="skill-panel" key={group.number}>
+                  <div className="skill-panel-top"><span>0{index + 1}</span><i>+</i></div>
                   <h3>{group.name}</h3>
                   {group.note && <p className="skill-note">{group.note}</p>}
-                  <div className="tag-list">
-                    {group.skills.map((skill) => <Tag key={skill}>{skill}</Tag>)}
-                  </div>
-                </motion.article>
+                  <ul>
+                    {group.skills.map((skill) => <li key={skill}>{skill}</li>)}
+                  </ul>
+                </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section section-tint" id="experience">
-          <div className="content-width">
-            <SectionHeading eyebrow="03 / EXPERIENCE" title="Work in practice." />
+        <section className="work" id="work">
+          <div className="work-heading">
+            <p className="section-index">03 / SELECTED PROJECTS</p>
+            <h2>WORK WITH<br /><span>A POINT OF VIEW.</span></h2>
+          </div>
+          <div className="projects-list">
+            {orderedProjects.map((project, index) => <ProjectShowcase key={project.id} project={project} index={index} />)}
+          </div>
+        </section>
+
+        <section className="experience" id="experience">
+          <div className="section-shell">
+            <p className="section-index">04 / EXPERIENCE</p>
             <div className="experience-layout">
-              <div className="timeline" aria-hidden="true">
-                <svg viewBox="0 0 24 420" preserveAspectRatio="none">
-                  <motion.path
-                    d="M 12 0 V 420"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    initial={reduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
-                    whileInView={{ pathLength: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: reduceMotion ? 0 : 1.2, ease: 'easeInOut' }}
-                  />
-                </svg>
-                <span className="timeline-marker" />
+              <div className="experience-date">
+                <span>START</span>
+                <strong>2024</strong>
+                <i />
+                <span>{portfolio.experience.period.split('—')[1]}</span>
               </div>
-              <article className="experience-card">
-                <div className="experience-heading">
-                  <div>
-                    <p className="eyebrow">{portfolio.experience.period}</p>
-                    <h3>{portfolio.experience.role}</h3>
-                    <p className="experience-company">{portfolio.experience.company}</p>
-                  </div>
-                  <span className="current-badge">Current role</span>
-                </div>
+              <Reveal className="experience-copy">
+                <p className="meta-label">NAM SOFTWARE SOLUTIONS</p>
+                <h2>{portfolio.experience.role}</h2>
                 <p className="experience-summary">{portfolio.experience.summary}</p>
-                <ul className="responsibility-list">
+                <ul>
                   {portfolio.experience.responsibilities.map((item) => <li key={item}>{item}</li>)}
                 </ul>
-                <div className="achievement-callout">
-                  <p className="eyebrow">FEATURED ACHIEVEMENT</p>
-                  <p>{portfolio.experience.achievement}</p>
-                  <a href={portfolio.experience.link} target="_blank" rel="noreferrer">
-                    View company website <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </article>
+                <a href={portfolio.experience.link} target="_blank" rel="noreferrer">VIEW COMPANY SITE <span>↗</span></a>
+              </Reveal>
             </div>
           </div>
         </section>
 
-        <section className="section" id="work">
-          <div className="content-width">
-            <SectionHeading
-              eyebrow="04 / SELECTED PROJECTS"
-              title="Work worth sharing."
-              description="A selection of websites and web applications, with each project's scope and contribution clearly described."
-            />
-            <div className="projects-grid">
-              {projects.map((project, index) => (
-                <ProjectCard key={project.id} project={project} index={index} />
+        <Ticker reverse />
+
+        <section className="statement">
+          <motion.div className="statement-word" style={{ x: reduceMotion ? 0 : statementX }} aria-hidden="true">
+            MATTER MATTER MATTER
+          </motion.div>
+          <div className="statement-copy">
+            <div className="statement-shape" aria-hidden="true"><span>GOOD</span></div>
+            <Reveal>
+              <p>GOOD DEVELOPMENT ISN'T JUST ABOUT MAKING IT WORK.</p>
+              <h2>IT'S ABOUT MAKING IT <em>MATTER.</em></h2>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="approach">
+          <div className="section-shell">
+            <p className="section-index">05 / HOW I WORK</p>
+            <h2 className="approach-title">FROM IDEA<br />TO <span>INTERFACE.</span></h2>
+            <div className="approach-grid">
+              {[
+                ['01', 'DESIGN-CONSCIOUS', 'Thoughtful hierarchy, visual clarity, and interfaces with a distinct point of view.'],
+                ['02', 'FULL-STACK THINKING', 'Understanding the complete product from responsive frontend to application backend.'],
+                ['03', 'PERFORMANCE', 'Lean implementation, optimized assets, and attention to loading and interaction quality.'],
+                ['04', 'CONTINUOUSLY LEARNING', 'Experimenting with modern technologies, AI workflows, and better ways to build.'],
+              ].map(([number, title, copy]) => (
+                <Reveal className="approach-item" key={number}>
+                  <span>{number}</span><h3>{title}</h3><p>{copy}</p>
+                </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section section-tint" id="education">
-          <div className="content-width">
-            <SectionHeading eyebrow="05 / EDUCATION" title="Learning continues." />
-            <article className="education-card">
-              <span className="education-year">{portfolio.education.period}</span>
-              <div>
-                <p className="eyebrow">{portfolio.education.mode}</p>
-                <h3>{portfolio.education.degree}</h3>
-                <p>{portfolio.education.institution}</p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section className="section" id="achievements">
-          <div className="content-width">
-            <SectionHeading eyebrow="06 / ACHIEVEMENTS" title="Built from the ground up." />
-            <article className="achievement-card">
-              <span className="achievement-index">01</span>
-              <div>
-                <p className="eyebrow">{portfolio.achievement.label}</p>
-                <h3>{portfolio.achievement.title}</h3>
-                <p>{portfolio.achievement.description}</p>
-                <a className="text-link" href={portfolio.achievement.link} target="_blank" rel="noreferrer">
-                  Visit NAM Software Solutions <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section className="section section-tint" id="playground">
-          <div className="content-width">
-            <SectionHeading
-              eyebrow="07 / PLAYGROUND"
-              title="Where curiosity meets interface."
-              description="Small experiments in interaction and typography."
-            />
-            <div className="playground-grid">
-              {portfolio.experiments.map((experiment, index) => (
-                <article className={`playground-card playground-card-${index + 1}`} key={experiment.title}>
-                  <div className="experiment-art" aria-hidden="true">
-                    {index === 0 ? <span className="ink-orb" /> : <span className="type-specimen">Aa</span>}
-                  </div>
-                  <p className="eyebrow">0{index + 1} / EXPERIMENT</p>
-                  <h3>{experiment.title}</h3>
-                  <p>{experiment.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section contact-section" id="contact">
-          <div className="content-width">
-            <SectionHeading eyebrow="08 / CONTACT" title="Let's build something useful." />
-            <div className="contact-layout">
-              <p>{portfolio.contact.intro}</p>
-              <div className="contact-links">
-                <a className="contact-email" href={`mailto:${portfolio.contact.email}`}>
-                  <span>Email</span>
-                  <strong>{portfolio.contact.email}</strong>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <a className="contact-social" href={portfolio.contact.github} target="_blank" rel="noreferrer">
-                  GitHub <span aria-hidden="true">↗</span>
-                </a>
-              </div>
+        <section className="contact" id="contact">
+          <div className="section-shell">
+            <p className="section-index">06 / CONTACT</p>
+            <h2>HAVE SOMETHING<br /><span>INTERESTING</span> TO BUILD?</h2>
+            <a className="contact-email" href={`mailto:${portfolio.contact.email}`}>
+              <span>EMAIL ME</span>
+              <strong>{portfolio.contact.email}</strong>
+              <i>↗</i>
+            </a>
+            <div className="contact-socials">
+              <a href={portfolio.contact.linkedin} target="_blank" rel="noreferrer">LINKEDIN <span>↗</span></a>
+              <a href={portfolio.contact.github} target="_blank" rel="noreferrer">GITHUB <span>↗</span></a>
             </div>
           </div>
         </section>
       </main>
+
       <footer className="site-footer">
-        <div className="content-width">
-          <a className="wordmark" href="#top" aria-label="Back to top">KB<span>.</span></a>
-          <p>{portfolio.name} <span>/</span> {portfolio.role}</p>
-          <a href="#top" className="back-to-top">Back to top ↑</a>
+        <div className="footer-top">
+          <p>CREATIVE DEVELOPMENT<br />&amp; FULL-STACK ENGINEERING</p>
+          <a href="#top" className="back-top">BACK TO TOP ↑</a>
+        </div>
+        <div className="footer-name" aria-label="Kapish Bisht">KAPISH BISHT</div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} KAPISH BISHT</span>
+          <span>DESIGNED WITH INTENT / BUILT WITH CODE</span>
         </div>
       </footer>
       <Loader />
     </MotionConfig>
   )
-}
-
-export default function CreativePortfolio() {
-  return <PortfolioPage />
 }

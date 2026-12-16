@@ -64,8 +64,9 @@ export const portfolio = {
   ],
   contact: {
     intro: 'Open to a conversation about web development.',
-    email: 'retroo.incognito@gmail.com',
+    email: 'kapishhexe@gmail.com',
     github: 'https://github.com/kapish-bisht',
+    linkedin: 'https://www.linkedin.com/in/kapish-bisht-6678a3342/',
   },
 }
 

@@ -19,8 +19,15 @@ const navigation = [
   { id: 'contact', label: 'Contact' },
 ]
 
+const MIN_LOADER_DURATION_MS = 3000
+
+const loaderWordVariants = {
+  hidden: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.42, ease: 'easeOut' } },
+}
+
 function Loader() {
-  const [visible, setVisible] = useState(() => !sessionStorage.getItem('kapish-loader-seen'))
+  const [visible, setVisible] = useState(true)
   const [progress, setProgress] = useState(0)
   const reduceMotion = useReducedMotion()
 
@@ -28,22 +35,24 @@ function Loader() {
     if (!visible) return
     if (reduceMotion) {
       setProgress(100)
-      setVisible(false)
-      sessionStorage.setItem('kapish-loader-seen', 'true')
-      return
+      const timeout = window.setTimeout(() => setVisible(false), MIN_LOADER_DURATION_MS)
+      return () => window.clearTimeout(timeout)
     }
 
-    sessionStorage.setItem('kapish-loader-seen', 'true')
     const started = performance.now()
     let frame = 0
+    let timeout = 0
     const tick = (now: number) => {
-      const next = Math.min(100, Math.floor(((now - started) / 900) * 100))
+      const next = Math.min(100, Math.floor(((now - started) / MIN_LOADER_DURATION_MS) * 100))
       setProgress(next)
       if (next < 100) frame = requestAnimationFrame(tick)
-      else setTimeout(() => setVisible(false), 180)
+      else timeout = window.setTimeout(() => setVisible(false), 180)
     }
     frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(timeout)
+    }
   }, [visible, reduceMotion])
 
   useEffect(() => {
@@ -59,19 +68,87 @@ function Loader() {
       {visible && (
         <motion.div
           className="loader"
-          initial={{ y: 0 }}
-          exit={{ y: '-100%' }}
-          transition={{ duration: reduceMotion ? 0 : 0.7, ease: [0.76, 0, 0.24, 1] }}
+          initial={false}
+          animate={{ clipPath: 'inset(0 0 0% 0)' }}
+          exit={{ clipPath: 'inset(0 0 100% 0)' }}
+          transition={{ duration: reduceMotion ? 0 : 0.65, ease: [0.76, 0, 0.24, 1] }}
           role="dialog"
-          aria-label="Loading portfolio"
+          aria-modal="true"
+          aria-label="Portfolio opening sequence"
         >
-          <button className="loader-skip" type="button" onClick={() => setVisible(false)}>SKIP [ESC]</button>
-          <div className="loader-mark">KAPISH<span>.</span></div>
-          <div className="loader-meta">
-            <span>CREATIVE DEVELOPER</span>
-            <strong>{String(progress).padStart(3, '0')}%</strong>
+          <div className="loader-topline">
+            <span>PORTFOLIO / {new Date().getFullYear()}</span>
+            <span>FULL-STACK × CREATIVE DEVELOPMENT</span>
+            <button className="loader-skip" type="button" onClick={() => setVisible(false)}>SKIP <kbd>ESC</kbd></button>
           </div>
-          <div className="loader-track"><motion.i animate={{ scaleX: progress / 100 }} /></div>
+          <div className="loader-marquee" aria-hidden="true">
+            <div><span>DESIGN / BUILD / REPEAT ✳ </span><span>DESIGN / BUILD / REPEAT ✳ </span></div>
+          </div>
+          <div className="loader-stage">
+            <div className="loader-copy">
+              <p className="loader-kicker"><span>01</span> DIGITAL THINGS, BUILT WITH INTENT</p>
+              <motion.h1
+                className="loader-name"
+                initial={reduceMotion ? false : 'hidden'}
+                animate="visible"
+                variants={{ visible: { transition: { delayChildren: 0.12, staggerChildren: 0.1 } } }}
+                aria-label="Kapish Bisht"
+              >
+                <motion.span variants={loaderWordVariants}>KAPISH</motion.span>
+                <motion.span className="loader-name-outline" variants={loaderWordVariants}>BISHT<span>.</span></motion.span>
+              </motion.h1>
+              <motion.p
+                className="loader-statement"
+                initial={reduceMotion ? false : 'hidden'}
+                animate="visible"
+                variants={{ visible: { transition: { delayChildren: 0.65, staggerChildren: 0.075 } } }}
+                aria-label="PEOPLE KNOWS IM A JACK OF ALL TRADES."
+              >
+                <span className="loader-statement-line" aria-hidden="true">
+                  {['PEOPLE', 'KNOWS', 'IM', 'A'].map((word) => <motion.span key={word} variants={loaderWordVariants}>{word}</motion.span>)}
+                </span>
+                <span className="loader-statement-line loader-statement-highlight" aria-hidden="true">
+                  {['JACK', 'OF', 'ALL', 'TRADES.'].map((word) => <motion.span key={word} variants={loaderWordVariants}>{word}</motion.span>)}
+                </span>
+              </motion.p>
+            </div>
+            <motion.div
+              className="loader-art"
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.78, rotate: -9 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 420 265" fill="none">
+                <path d="M210 8 232 38 269 19 275 56 314 55 304 91 341 108 316 136 341 164 304 181 314 218 275 217 269 254 232 235 210 265 188 235 151 254 145 217 106 218 116 181 79 164 104 136 79 108 116 91 106 55 145 56 151 19 188 38 210 8Z" fill="#FFE616" stroke="#0D0A08" strokeWidth="6"/>
+                <path d="M120 63H298V179H120z" fill="#FBF8F0" stroke="#0D0A08" strokeWidth="7"/>
+                <path d="M132 76H286V161H132z" fill="#DC1E14" stroke="#0D0A08" strokeWidth="4"/>
+                <path d="m169 101-17 17 17 17m52-34 17 17-17 17m-12-43-15 52" stroke="#FFE616" strokeWidth="8" strokeLinecap="square" strokeLinejoin="miter"/>
+                <path d="M104 185h210l-19 27H123z" fill="#FBF8F0" stroke="#0D0A08" strokeWidth="6" strokeLinejoin="round"/>
+                <path d="M63 93 47 157l21-10 13 22 12-7-13-22 22-4-39-43Z" fill="#DC1E14" stroke="#0D0A08" strokeWidth="5" strokeLinejoin="round"/>
+                <path d="m340 58 8 15 16 2-12 11 3 16-15-8-14 8 3-16-12-11 16-2 7-15Z" fill="#FBF8F0" stroke="#0D0A08" strokeWidth="4"/>
+                <circle cx="353" cy="188" r="15" fill="#DC1E14" stroke="#0D0A08" strokeWidth="5"/>
+                <path d="M344 188h18m-9-9v18" stroke="#FFE616" strokeWidth="4"/>
+              </svg>
+              <span className="loader-art-label">IDEA → INTERFACE → IMPACT</span>
+            </motion.div>
+          </div>
+          <div className="loader-footer">
+            <div className="loader-meta">
+              <span>OPENING SEQUENCE</span>
+              <strong>{String(progress).padStart(3, '0')}%</strong>
+            </div>
+            <div
+              className="loader-track"
+              role="progressbar"
+              aria-label="Opening sequence progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+            >
+              <motion.i animate={{ scaleX: progress / 100 }} />
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

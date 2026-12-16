@@ -149,21 +149,17 @@ function ProjectShowcase({ project, index }: { project: (typeof projects)[number
       transition={{ duration: 0.5 }}
     >
       <div className="project-number">0{index + 1}</div>
-      <motion.a
+      <a
         className="project-browser"
         href={project.href}
         target="_blank"
         rel="noreferrer"
         aria-label={`Visit ${project.title}`}
-        initial={reduceMotion ? false : { clipPath: isEven ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }}
-        whileInView={{ clipPath: 'inset(0 0 0 0)' }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="browser-bar"><i /><i /><i /><span>{project.href.replace('https://', '')}</span></div>
         <img src={project.image} alt={`${project.title} website preview`} width="1108" height="660" loading="lazy" />
         <b>VIEW LIVE ↗</b>
-      </motion.a>
+      </a>
       <div className="project-info">
         <p className="meta-label">{project.category}</p>
         <h3>{project.title}</h3>

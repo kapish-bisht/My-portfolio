@@ -266,7 +266,7 @@ h1, h2, h3, p { margin-top: 0; }
 .browser-bar i { width: 8px; height: 8px; border: 1px solid var(--ink); border-radius: 50%; }
 .browser-bar i:first-child { background: var(--red); }
 .browser-bar span { margin-left: 10px; font: 700 8px/1 var(--mono); }
-.project-browser img { display: block; width: 100%; aspect-ratio: 1.68; object-fit: cover; transition: transform .55s var(--ease); }
+.project-browser img { display: block; width: 100%; height: auto; aspect-ratio: 1.68; object-fit: cover; transition: transform .55s var(--ease); }
 .project-browser:hover img { transform: scale(1.025); }
 .project-browser b {
   position: absolute; right: 14px; bottom: 14px; padding: 10px 12px; background: var(--red);
